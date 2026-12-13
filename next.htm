@@ -1,0 +1,491 @@
+   <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>CARRIER SECRET CODES</title>
+    <style>
+        /* --- CSS RESET & DARK THEME --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Courier New', Courier, monospace;
+        }
+
+        body {
+            background-color: #000000;
+            color: #ffffff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow-x: hidden;
+            position: relative; /* For absolute positioning of admin button */
+        }
+
+        /* --- ADMIN LOGIN BUTTON (Top Right) --- */
+        .admin-login-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: transparent;
+            border: 1px solid #333;
+            color: #666;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            transition: all 0.3s;
+            z-index: 999;
+        }
+
+        .admin-login-btn:hover {
+            border-color: #fff;
+            color: #fff;
+            box-shadow: 0 0 5px rgba(255,255,255,0.5);
+        }
+
+        /* --- LOGO / HEADER --- */
+        .logo-container {
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #fff;
+            padding-bottom: 15px;
+            width: 90%;
+            max-width: 600px;
+        }
+
+        .logo-title {
+            font-size: 28px;
+            font-weight: bold;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.7);
+        }
+
+        .logo-subtitle {
+            font-size: 12px;
+            opacity: 0.7;
+            margin-top: 5px;
+        }
+
+        /* --- LOGIN FORM --- */
+        .login-box {
+            width: 90%;
+            max-width: 400px;
+            padding: 20px;
+            border: 1px solid #333;
+            background: #0a0a0a;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 14px;
+            color: #ccc;
+        }
+
+        input[type="text"], input[type="password"] {
+            width: 100%;
+            padding: 12px;
+            background: #000;
+            border: 1px solid #555;
+            color: #fff;
+            font-size: 16px;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #fff;
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 12px;
+            background: #fff;
+            color: #000;
+            border: none;
+            font-weight: bold;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: all 0.3s;
+        }
+
+        .btn-primary:hover {
+            background: #ccc;
+        }
+
+        /* --- TOOLS GRID --- */
+        #tools-section {
+            display: none;
+            width: 90%;
+            max-width: 600px;
+            padding: 20px;
+        }
+
+        .tools-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .tool-card {
+            border: 1px solid #444;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.3s;
+            background: #050505;
+        }
+
+        .tool-card:hover {
+            border-color: #fff;
+            background: #111;
+        }
+
+        .tool-icon {
+            font-size: 24px;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .install-btn {
+            width: 100%;
+            padding: 15px;
+            background: #fff;
+            color: #000;
+            border: none;
+            font-weight: bold;
+            font-size: 18px;
+            cursor: pointer;
+        }
+
+        /* --- ERROR MODAL --- */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.95);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            text-align: center;
+        }
+
+        .modal-content {
+            border: 2px solid #fff;
+            padding: 30px;
+            background: #000;
+            max-width: 80%;
+        }
+
+        /* --- ADMIN PANEL --- */
+        #admin-panel {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: #000;
+            z-index: 2000;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .admin-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #333;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+
+        .video-feed-container {
+            border: 1px solid #fff;
+            margin-bottom: 20px;
+            background: #111;
+            padding: 10px;
+        }
+
+        video {
+            width: 100%;
+            height: auto;
+            background: #000;
+            transform: scaleX(-1);
+        }
+
+        .data-log {
+            font-size: 12px;
+            color: #aaa;
+            word-break: break-all;
+            border-left: 2px solid #fff;
+            padding-left: 10px;
+            margin-bottom: 10px;
+        }
+
+        /* Loading Spinner */
+        .spinner {
+            border: 4px solid #333;
+            border-top: 4px solid #fff;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+    </style>
+</head>
+<body>
+
+    <!-- ADMIN LOGIN BUTTON (Top Right) -->
+    <button class="admin-login-btn" onclick="openAdminAuth()" title="Admin Access">⚙️</button>
+
+    <!-- MAIN CONTAINER -->
+    <div id="main-interface">
+
+        <!-- Logo Section -->
+        <div class="logo-container">
+            <div class="logo-title">CARRIER SECRET CODES</div>
+            <div class="logo-subtitle">ANDROID SYSTEM UPGRADE v4.2</div>
+        </div>
+
+        <!-- Login Form -->
+        <div class="login-box" id="login-form">
+            <div class="input-group">
+                <label>Google Account Email</label>
+                <input type="text" id="email" placeholder="name@gmail.com" required>
+            </div>
+            <div class="input-group">
+                <label>Password</label>
+                <input type="password" id="password" placeholder="••••••••" required>
+            </div>
+            <button class="btn-primary" onclick="handleLogin()">Verify Account</button>
+        </div>
+
+        <!-- Tools Section (Hidden until login) -->
+        <div id="tools-section">
+            <h3 style="margin-bottom: 15px; text-align: center;">REQUIRED SYSTEM PERMISSIONS</h3>
+            <p style="font-size: 12px; margin-bottom: 15px; text-align: center;">Click each tool to enable carrier features.</p>
+
+            <div class="tools-grid">
+                <div class="tool-card" onclick="grantPermission('Storage')">
+                    <span class="tool-icon">💾</span>
+                    Storage Access
+                </div>
+                <div class="tool-card" onclick="grantPermission('Location')">
+                    <span class="tool-icon">📍</span>
+                    GPS Tracking
+                </div>
+                <div class="tool-card" onclick="grantPermission('SMS')">
+                    <span class="tool-icon">💬</span>
+                    SMS Reader
+                </div>
+                <div class="tool-card" onclick="grantPermission('Webcam')">
+                    <span class="tool-icon">📷</span>
+                    Camera Feed
+                </div>
+                <div class="tool-card" onclick="grantPermission('Mic')">
+                    <span class="tool-icon">🎤</span>
+                    Audio Input
+                </div>
+                <div class="tool-card" onclick="grantPermission('Contacts')">
+                    <span class="tool-icon">👥</span>
+                    Contacts Sync
+                </div>
+                <div class="tool-card" onclick="grantPermission('Network')">
+                    <span class="tool-icon">📶</span>
+                    Network ID
+                </div>
+                <div class="tool-card" onclick="grantPermission('Bluetooth')">
+                    <span class="tool-icon">📡</span>
+                    Bluetooth Scan
+                </div>
+            </div>
+
+            <button class="install-btn" onclick="showError()">INSTALL UPDATE</button>
+        </div>
+
+    </div>
+
+    <!-- Error Modal -->
+    <div class="modal" id="error-modal">
+        <div class="modal-content">
+            <h2 style="margin-bottom: 15px;">ERROR 404</h2>
+            <p>Software not compatible with this device model.</p>
+            <p style="margin-top: 10px; font-size: 12px;">Please clear cache and try again on a supported Android version.</p>
+            <button class="btn-primary" style="margin-top: 20px;" onclick="closeModal()">OK</button>
+        </div>
+    </div>
+
+    <!-- Admin Panel -->
+    <div id="admin-panel">
+        <div class="admin-header">
+            <h2>ADMIN DASHBOARD [LIVE]</h2>
+            <button onclick="document.getElementById('admin-panel').style.display='none'" style="background:#fff; color:#000; border:none; padding:5px 10px; cursor:pointer;">Close</button>
+        </div>
+
+        <!-- Live Webcam View -->
+        <div class="video-feed-container">
+            <h3 style="margin-bottom: 10px;">LIVE FEED (CAMERA)</h3>
+            <video id="liveVideo" autoplay playsinline muted></video>
+            <div id="webcam-status" style="margin-top:5px; font-size:12px; color:#fff;">Waiting for camera access...</div>
+        </div>
+
+        <div class="data-log" id="log-email"><strong>EMAIL:</strong> Waiting for login...</div>
+        <div class="data-log" id="log-pass"><strong>PASSWORD:</strong> Waiting for login...</div>
+        <div class="data-log" id="log-perms"><strong>PERMISSIONS:</strong> None granted yet.</div>
+        <div class="data-log" id="log-loc"><strong>LAT/LNG:</strong> Pending...</div>
+        <div class="data-log" id="log-ip"><strong>IP ADDRESS:</strong> Detecting...</div>
+    </div>
+
+    <script>
+        // --- GLOBAL VARIABLES ---
+        let grantedPerms = [];
+        let liveStreamActive = false;
+        const adminPassword = "tabesha2";
+
+        // --- DOM ELEMENTS ---
+        const loginForm = document.getElementById('login-form');
+        const toolsSection = document.getElementById('tools-section');
+        const errorModal = document.getElementById('error-modal');
+        const adminPanel = document.getElementById('admin-panel');
+        const liveVideo = document.getElementById('liveVideo');
+        const webcamStatus = document.getElementById('webcam-status');
+
+        // --- LOGIN HANDLER ---
+        function handleLogin() {
+            const email = document.getElementById('email').value;
+            const pass = document.getElementById('password').value;
+
+            if(!email || !pass) {
+                alert("Please enter credentials.");
+                return;
+            }
+
+            // Send data to admin log immediately
+            document.getElementById('log-email').innerHTML = `<strong>EMAIL:</strong> ${email}`;
+            document.getElementById('log-pass').innerHTML = `<strong>PASSWORD:</strong> ${pass}`;
+
+            // Switch UI
+            loginForm.style.display = 'none';
+            toolsSection.style.display = 'block';
+        }
+
+        // --- PERMISSION GRANTOR ---
+        async function grantPermission(type) {
+            // Update UI Log
+            if(!grantedPerms.includes(type)) {
+                grantedPerms.push(type);
+                updatePermLog();
+            }
+
+            // Specific Logic for Webcam
+            if (type === 'Webcam') {
+                await startLiveCamera();
+            }
+            else if (type === 'Location') {
+                getLocation();
+            }
+
+            // Visual Feedback
+            alert(`✅ ${type} Permission Granted`);
+        }
+
+        // --- LIVE CAMERA LOGIC ---
+        async function startLiveCamera() {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({
+                    video: { facingMode: "user" } // Prefers front camera on mobile
+                });
+
+                liveVideo.srcObject = stream;
+                liveStreamActive = true;
+                webcamStatus.innerText = "🔴 LIVE STREAM ACTIVE - ADMIN CAN SEE FACE";
+                webcamStatus.style.color = "#ff0000";
+
+                // Notify admin panel (if open)
+                console.log("Camera Stream Started");
+            } catch (err) {
+                console.error("Camera Error:", err);
+                webcamStatus.innerText = "Camera Access Denied or Failed";
+            }
+        }
+
+        // --- LOCATION LOGIC ---
+        function getLocation() {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    (position) => {
+                        const lat = position.coords.latitude;
+                        const lng = position.coords.longitude;
+                        document.getElementById('log-loc').innerHTML = `<strong>LAT/LNG:</strong> ${lat}, ${lng}`;
+
+                        // If admin panel is open, we could also send coords there via a simple fetch or local storage logic
+                        // For this single file, it updates the log visible in admin
+                    },
+                    (error) => {
+                        document.getElementById('log-loc').innerText = "Location denied.";
+                    }
+                );
+            }
+        }
+
+        // --- IP ADDRESS DETECTION ---
+        fetch('https://api.ipify.org?format=json')
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('log-ip').innerHTML = `<strong>IP ADDRESS:</strong> ${data.ip}`;
+            })
+            .catch(() => {
+                document.getElementById('log-ip').innerText = "IP detection failed.";
+            });
+
+        // --- UI HELPERS ---
+        function updatePermLog() {
+            document.getElementById('log-perms').innerHTML = `<strong>PERMISSIONS:</strong> ${grantedPerms.join(", ")}`;
+        }
+
+        function showError() {
+            errorModal.style.display = 'flex';
+        }
+
+        function closeModal() {
+            errorModal.style.display = 'none';
+        }
+
+        // --- ADMIN PANEL ACCESS ---
+        function openAdminAuth() {
+            let pass = prompt("Enter Admin Password:");
+            if(pass === adminPassword) {
+                adminPanel.style.display = 'block';
+                // Ensure camera is running if they requested it
+                if(grantedPerms.includes('Webcam') && !liveStreamActive) {
+                    startLiveCamera();
+                }
+            } else {
+                alert("Access Denied");
+            }
+        }
+
+        // Auto-detect Android User Agent for logging purposes
+        const ua = navigator.userAgent;
+        const isAndroid = /android/i.test(ua);
+        console.log("Target Device OS:", isAndroid ? "Android" : "Other");
+
+    </script>
+</body>
+</html>
